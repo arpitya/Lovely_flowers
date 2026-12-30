@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import languages from './utils/languageData.json'
 import { loadFonts } from './utils/fonts'
@@ -11,6 +11,11 @@ import Experience from './components/Experience'
 export default function App() {
   const [data, setData] = useState(null)
   const [playId, setPlayId] = useState(0)
+  const [showMessage, setShowMessage] = useState(false)
+
+  const handleFlowerComplete = useCallback(() => {
+    setShowMessage(true)
+  }, [])
 
   useEffect(() => {
     loadFonts().then((stacks) => {
@@ -22,19 +27,52 @@ export default function App() {
       setData({ atlas, flower })
     })
 
-    const onKey = (e) => (e.key === 'r' || e.key === 'R') && setPlayId((n) => n + 1)
+    const onKey = (e) => {
+      if (e.key === 'r' || e.key === 'R') {
+        setShowMessage(false)
+        setPlayId((n) => n + 1)
+      }
+    }
     window.addEventListener('keydown', onKey)
 
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   return (
-    <Canvas
-      dpr={[1, 2]}
-      gl={{ antialias: false, powerPreference: 'high-performance' }}
-      camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}
-    >
-      {data && <Experience key={playId} atlas={data.atlas} flower={data.flower} playId={playId} />}
-    </Canvas>
+    <>
+      <Canvas
+        dpr={[1, 2]}
+        gl={{ antialias: false, powerPreference: 'high-performance' }}
+        camera={{ fov: 38, near: 0.05, far: 250, position: [3, 2, 4] }}
+      >
+        {data && (
+          <Experience
+            key={playId}
+            atlas={data.atlas}
+            flower={data.flower}
+            playId={playId}
+            onComplete={handleFlowerComplete}
+          />
+        )}
+      </Canvas>
+
+      {showMessage && (
+        <div className="birthday-message" role="status" aria-live="polite">
+          <p className="lovely-message">
+            Poulomi, may your birthday bloom with laughter, love, and beautiful surprises.
+            <br />
+            May every day ahead carry the warmth of this moment and the courage to chase every dream.
+          </p>
+
+          <p className="poetic-line">
+            Like a rose opening to dawn, may your joy unfold endlessly.
+          </p>
+
+          <h1 className="birthday-heading">
+            Happy Birthday Poulomi <span aria-label="red heart">❤️</span>
+          </h1>
+        </div>
+      )}
+    </>
   )
 }
